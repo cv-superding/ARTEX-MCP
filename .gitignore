@@ -1,0 +1,5 @@
+_bin/
+*.exe
+*.pyc
+__pycache__/
+_check.py
