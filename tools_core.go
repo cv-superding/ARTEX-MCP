@@ -48,9 +48,18 @@ func taskGroup() *tgroup {
 			"active":           {method: "POST", path: "/api/active", body: true, desc: "切换当前活动任务"},
 			"control":          {method: "POST", path: "/api/tasks/{id}/control", body: true, desc: `控制任务：data {"action":"stop|start|pause|resume"}`},
 			"control_batch":    {method: "POST", path: "/api/tasks/control/batch", body: true, desc: "批量控制"},
-			"llm_get":          {method: "GET", path: "/api/tasks/{id}/llm", desc: "任务级 LLM 覆盖"},
+			"llm_resolution":   {method: "GET", path: "/api/tasks/{id}/llm/resolution", desc: "解析该任务最终用哪个模型（任务级覆盖→全局档案）"},
 			"llm_put":          {method: "PUT", path: "/api/tasks/{id}/llm", body: true, desc: "设置任务级 LLM 覆盖"},
-			"llm_resolution":   {method: "GET", path: "/api/tasks/{id}/llm/resolution", desc: "解析该任务最终用哪个模型"},
+			"category_set":     {method: "PATCH", path: "/api/tasks/{id}/category", body: true, desc: "设置任务分类"},
+			"category_batch":   {method: "POST", path: "/api/tasks/category/batch", body: true, desc: "批量设置任务分类"},
+			"category_patch":   {method: "PATCH", path: "/api/task-categories/{id}", body: true, desc: "改分类"},
+			"category_del":     {method: "DELETE", path: "/api/task-categories/{id}", danger: true, desc: "删分类"},
+			"template_patch":   {method: "PATCH", path: "/api/task-templates/{id}", body: true, desc: "改模板"},
+			"template_del":     {method: "DELETE", path: "/api/task-templates/{id}", danger: true, desc: "删模板"},
+			"archive_get":      {method: "GET", path: "/api/task-archives/{id}", desc: "归档详情"},
+			"archive_batch":    {method: "POST", path: "/api/tasks/archive/batch", body: true, desc: "批量归档任务"},
+			"archive_restore_batch": {method: "POST", path: "/api/task-archives/restore/batch", body: true, desc: "批量恢复归档"},
+			"archive_delete_batch":  {method: "POST", path: "/api/task-archives/delete/batch", body: true, danger: true, desc: "批量删除归档"},
 			"scope":            {method: "GET", path: "/api/tasks/{id}/scope", desc: "任务范围"},
 			"scope_add":        {method: "POST", path: "/api/tasks/{id}/scope", body: true, desc: "加范围条目"},
 			"scope_del":        {method: "DELETE", path: "/api/tasks/{id}/scope/{sid}", desc: "删范围条目"},
@@ -71,6 +80,9 @@ func taskGroup() *tgroup {
 			"rerun_blocked":    {method: "POST", path: "/api/tasks/{id}/intents/rerun-blocked", body: true, desc: "重跑全部阻塞意图"},
 			"graph":            {method: "GET", path: "/api/exploration/graph", query: []string{"task_id"}, desc: "探索图"},
 			"nodes":            {method: "GET", path: "/api/exploration/nodes", query: []string{"task_id", "limit", "offset"}, desc: "探索节点"},
+			"activity_history": {method: "GET", path: "/api/exploration/activity/history", query: []string{"task_id", "before", "limit"}, desc: "探索活动流水（历史页）"},
+			"activity_seq":     {method: "GET", path: "/api/exploration/activity/{seq}", desc: "按序号取单条活动"},
+			"tokens":           {method: "GET", path: "/api/exploration/tokens", query: []string{"task_id"}, desc: "探索 token 用量统计"},
 			"activity":         {method: "GET", path: "/api/exploration/activity", query: []string{"limit"}, desc: "探索活动流"},
 			"main_sessions":    {method: "GET", path: "/api/exploration/main-sessions", desc: "主会话列表"},
 			"main_session_new": {method: "POST", path: "/api/exploration/main-session/new", body: true, desc: "新建主会话"},
@@ -83,7 +95,7 @@ func taskGroup() *tgroup {
 			"archive_restore":  {method: "POST", path: "/api/task-archives/{id}/restore", desc: "恢复归档"},
 			"archive_del":      {method: "DELETE", path: "/api/task-archives/{id}", danger: true, desc: "删除归档"},
 		},
-		[]string{"list", "get", "create", "update", "control", "delete", "llm_get", "llm_put", "scope", "goals", "constraints", "coverage", "intents", "intent_message", "graph", "activity", "archives"})
+		[]string{"list", "get", "create", "update", "control", "delete", "llm_resolution", "llm_put", "scope", "goals", "constraints", "coverage", "intents", "intent_message", "graph", "activity", "activity_history", "tokens", "archives", "archive_batch"})
 }
 
 func assetGroup() *tgroup {
@@ -95,6 +107,7 @@ func assetGroup() *tgroup {
 			"insert":       {method: "POST", path: "/api/assets", body: true, desc: "写入资产（data 含 type/value 等）"},
 			"delete":       {method: "DELETE", path: "/api/assets", body: true, danger: true, desc: "删资产（data 指定条件）"},
 			"frontier":     {method: "GET", path: "/api/exploration/frontier", query: []string{"task_id", "limit"}, desc: "待探索前沿"},
+			"topology":     {method: "GET", path: "/api/intranet/topology", desc: "内网拓扑（入口/可达节点/边）"},
 			"refs":         {method: "GET", path: "/api/tasks/{id}/asset-refs", desc: "任务引用的资产"},
 			"intent_assets": {method: "GET", path: "/api/tasks/{id}/intent-assets", desc: "按意图归组的资产"},
 			"task_add":     {method: "POST", path: "/api/tasks/{id}/assets", body: true, desc: "把资产挂到任务"},

@@ -24,6 +24,7 @@ func findingGroup() *tgroup {
 			"submit_draft":    {method: "GET", path: "/api/exploration/findings/{id}/submit-draft", desc: "单条发现的提交草稿"},
 			"src_profiles":    {method: "GET", path: "/api/exploration/findings/src-profiles", desc: "SRC 平台档案"},
 			"src_profile_add": {method: "POST", path: "/api/exploration/findings/src-profiles", body: true, desc: "新增 SRC 档案"},
+			"src_profile_del": {method: "DELETE", path: "/api/exploration/findings/src-profiles/{id}", danger: true, desc: "删 SRC 档案"},
 			"src_parse":       {method: "POST", path: "/api/exploration/findings/src-profiles/parse", body: true, desc: "解析 SRC 评分标准文本"},
 			"announcements":   {method: "GET", path: "/api/src-announcements", desc: "SRC 公告"},
 			"announcement_add": {method: "POST", path: "/api/src-announcements", body: true, desc: "新增公告记录"},

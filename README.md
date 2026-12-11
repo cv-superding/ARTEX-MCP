@@ -7,7 +7,7 @@
 把运行中的 [ARTEX](https://github.com/cv-superding/ARTEX) 自动化渗透平台封装成 **MCP (Model Context Protocol) server**，任何支持 stdio MCP 的客户端（Claude Desktop、Cline、DSH、自研 agent…）都能直接编排它。
 
 - **零依赖**：纯 Go 标准库实现 JSON-RPC 2.0 + stdio 传输，无第三方包
-- **全面覆盖**：17 个工具、290+ 动作，覆盖 ARTEX 的任务编排 / 资产 / 发现 / 台账 / C2 / VPS / 破甲 / 拦截审批 / 情报库 / 技能 / agent / 报告 / 对话 / 设置全部领域
+- **全面覆盖**：17 个工具、315 个动作（与后端 349 条路由逐条比对，未覆盖项均为 SSE 流/上传下载等不适合 stdio 的端点，走 `artex_api` 兜底），覆盖 ARTEX 的任务编排 / 资产 / 发现 / 台账 / C2 / VPS / 破甲 / 拦截审批 / 情报库 / 技能 / agent / 报告 / 对话 / 设置全部领域
 - **鉴权复用**：直接复用 ARTEX 后台登录；给 `ARTEX_PASSWORD` 自动登录并随 token 失效重登，或直接给 `ARTEX_TOKEN`（JWT）
 - **危险动作双保险**：删除 / 重启 / 清理类动作必须显式 `confirm=true`
 - **通用兜底**：`artex_api` 工具可透传任意 `/api/` 端点（内置禁调清单兜底）
@@ -55,8 +55,8 @@ make build
 | 工具 | 领域 | 典型动作 |
 |---|---|---|
 | `artex_system` | 运行态 | health / stats / resources / logs / traffic / storage / update_check / restart |
-| `artex_tasks` | 任务编排 | list / get / create / control / scope / goals / constraints / coverage / intents / graph / archives |
-| `artex_assets` | 资产 | list / counts / insert / delete / frontier / companies |
+| `artex_tasks` | 任务编排 | list / get / create / control / scope / goals / coverage / intents / graph / activity_history / tokens / llm_resolution / category / templates / archives（含批量） |
+| `artex_assets` | 资产 | list / counts / insert / delete / frontier / topology / companies |
 | `artex_findings` | 发现 | list / get / stats / groups / update / deepen / retest_add / export / src_profiles / attachments |
 | `artex_ledger` | 台账 | web_sessions / credentials / credential_reuse / tunnels / shells / shell_exec |
 | `artex_c2` | C2 | listeners / listener_create / listener_start / sessions / session_task / tasks / events |
@@ -69,7 +69,7 @@ make build
 | `artex_integrations` | 外部接入 | mcp_list / mcp_add / mcp_tools / sync_status / sync_run / bridges |
 | `artex_report` | 交付 | report / findings_export / storage |
 | `artex_chat` | 对话 | send / status / stop / conversations / conv_messages / conv_send |
-| `artex_settings` | 设置 | get / put / llm / llm_profiles / strix / proxy_pool / notify_channels / workspace_* |
+| `artex_settings` | 设置 | get / put / llm / llm_profiles / llm_models / strix / proxy_pool / notify_channels / visibility / workspace_* |
 | `artex_api` | 通用兜底 | 透传任意 `/api/` 端点（禁调 `/api/auth/` 与更新应用） |
 
 每个动作是一条声明式路由（方法、路径模板、query 参数、body 透传），路径占位符（`{id}`、`{sid}`…）从调用参数解析，缺参直接报错不发半截请求。

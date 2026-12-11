@@ -35,14 +35,18 @@ CASES = [
     ("artex_chat", {"action": "conversations", "limit": 1}),
     ("artex_settings", {"action": "get"}),
     ("artex_api", {"method": "GET", "path": "/api/tasks?limit=1"}),
+    # 新增覆盖：LLM 解析 / 内网拓扑 / 知识库检索
+    ("artex_tasks", {"action": "llm_resolution", "id": "42"}),
+    ("artex_assets", {"action": "topology"}),
+    ("artex_intel", {"action": "kb", "q": "log4j", "limit": 2}),
     # 负例：危险动作须 confirm
-    ("artex_tasks", {"action": "delete", "id": "1"}),
+    ("artex_tasks", {"action": "delete", "id": "1"}, "err"),
     # 负例：缺路径参数
-    ("artex_tasks", {"action": "get"}),
+    ("artex_tasks", {"action": "get"}, "err"),
     # 负例：未知 action
-    ("artex_system", {"action": "nope"}),
+    ("artex_system", {"action": "nope"}, "err"),
     # 负例：非 /api/ 路径
-    ("artex_api", {"method": "GET", "path": "/etc/passwd"}),
+    ("artex_api", {"method": "GET", "path": "/etc/passwd"}, "err"),
 ]
 
 
@@ -57,8 +61,8 @@ def main():
 
     p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}}) + "\n")
     p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}) + "\n")
-    for i, (name, args) in enumerate(CASES, start=100):
-        send(i, name, args)
+    for i, case in enumerate(CASES, start=100):
+        send(i, case[0], case[1])
     p.stdin.flush()
     p.stdin.close()
 
@@ -73,17 +77,27 @@ def main():
     tools = byid.get(1, {}).get("result", {}).get("tools", [])
     print("tools listed: %d" % len(tools))
     ok = bad = 0
-    for i, (name, args) in enumerate(CASES, start=100):
+    for i, case in enumerate(CASES, start=100):
+        name, args = case[0], case[1]
+        expect_err = len(case) > 2 and case[2] == "err"
         o = byid.get(i, {})
         res = o.get("result") or {}
         txt = (res.get("content") or [{}])[0].get("text", "")
         label = "%s.%s" % (name, args.get("action") or args.get("path") or args.get("method"))
         if res.get("isError"):
-            bad += 1
-            print("err  %-40s %s" % (label, txt[:110].replace("\n", " ")))
+            if expect_err:
+                ok += 1
+                print("ok   %-40s (expected err) %s" % (label, txt[:80].replace("\n", " ")))
+            else:
+                bad += 1
+                print("err  %-40s %s" % (label, txt[:110].replace("\n", " ")))
         else:
-            ok += 1
-            print("ok   %-40s %s" % (label, txt[:80].replace("\n", " ")))
+            if expect_err:
+                bad += 1
+                print("bad  %-40s expected error but got ok: %s" % (label, txt[:80].replace("\n", " ")))
+            else:
+                ok += 1
+                print("ok   %-40s %s" % (label, txt[:80].replace("\n", " ")))
     print("ok=%d err=%d" % (ok, bad))
     if err_out.strip():
         print("server stderr: " + err_out.strip()[:200])

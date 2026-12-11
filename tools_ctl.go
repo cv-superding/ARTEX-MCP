@@ -43,7 +43,7 @@ func interceptGroup() *tgroup {
 			"history":           {method: "GET", path: "/api/intercept/history", query: []string{"limit", "offset"}, desc: "裁决历史"},
 			"history_get":       {method: "GET", path: "/api/intercept/history/{id}", desc: "单条裁决记录"},
 			"execution":         {method: "GET", path: "/api/intercept/history/{id}/execution", desc: "该裁决的执行结果"},
-			"task":              {method: "GET", path: "/api/intercept/task/{id}", desc: "按任务查拦截（id=taskID）"},
+			"task":              {method: "GET", path: "/api/intercept/task/{taskID}", desc: "按任务查拦截（taskID=任务 id）"},
 			"tool_config":       {method: "GET", path: "/api/intercept/tool-config", desc: "工具级拦截配置"},
 			"tool_config_put":   {method: "PUT", path: "/api/intercept/tool-config", body: true, desc: "改工具级配置"},
 			"judge":             {method: "GET", path: "/api/intercept/judge", desc: "裁判模型配置"},
